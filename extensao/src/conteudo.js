@@ -146,6 +146,7 @@
         estado.comentarios.set(c.id, A.preparar({
           id: c.id,
           utilizador: c.utilizador,
+          conta: c.conta,
           texto: c.texto,
           gostosTexto: c.gostosTexto,
           dataTexto: c.dataTexto,
@@ -404,7 +405,7 @@
   // ------------------------------------------------------------ comentários guardados
 
   const CHAVE_GUARDADO = 'comentariosGuardados';
-  const CAMPOS = ['id', 'utilizador', 'texto', 'gostosTexto', 'dataTexto', 'seq', 'gostos', 'data', 'lido'];
+  const CAMPOS = ['id', 'utilizador', 'texto', 'gostosTexto', 'dataTexto', 'seq', 'gostos', 'data', 'lido', 'conta'];
 
   /** Só os endereços de um vídeo (/video/123 ou /photo/123) podem ser guardados. */
   function eVideo(chave) { return /^\d+$/.test(String(chave)); }
@@ -737,7 +738,13 @@
       const li = h('li', {},
         h('article', { class: 'comentario' },
           h('div', { class: 'cabeca' },
-            h('span', { class: 'autor', texto: c.utilizador || 'Sem nome' }),
+            c.conta
+              ? h('a', {
+                class: 'autor', href: `https://www.tiktok.com/@${encodeURIComponent(c.conta)}`,
+                target: '_blank', rel: 'noopener noreferrer',
+                title: `Abrir a conta @${c.conta} numa aba nova`, texto: c.utilizador || '@' + c.conta,
+              })
+              : h('span', { class: 'autor', texto: c.utilizador || 'Sem nome' }),
             h('span', { class: 'quando', texto: c.dataTexto || 'sem data' })),
           texto,
           h('div', { class: 'pe' },
@@ -787,12 +794,87 @@
     desenhada = [visiveis, quantos, chave, estado.versaoDados];
   }
 
-  function verOriginal(id) {
-    const el = L.elementoOriginal(id);
+  // O TikTok só mantém na página os comentários perto do ecrã. Para mostrar um que
+  // já saiu, rola-se a lista do TikTok até ele voltar a aparecer. Cada comentário tem
+  // o número de ordem em que apareceu (seq): pelos que estão à vista sabe-se se ele
+  // está acima ou abaixo e mais ou menos a que distância.
+  let procura = 0;
+  let aProcurar = ''; // mensagem que fica no estado enquanto se procura
+  function avisar(texto, aviso = false) {
+    ultimaMensagem = texto;
+    ui.estado.textContent = texto;
+    ui.estado.classList.toggle('aviso', aviso);
+  }
+
+  /** Os comentários à vista que já se conhecem: [{ seq, topo }] ordenados por seq. */
+  function referencias() {
+    const refs = [];
+    for (const t of L.elementos()) {
+      const c = estado.comentarios.get(L.idRapido(t));
+      if (c && typeof c.seq === 'number') refs.push({ seq: c.seq, topo: t.getBoundingClientRect().top });
+    }
+    return refs.sort((a, b) => a.seq - b.seq);
+  }
+
+  async function procurarNoTikTok(id, minha) {
+    const alvo = estado.comentarios.get(id);
+    const limite = agora() + 45000;
+    let parado = 0;
+    while (agora() < limite && minha === procura && !ui.painel.hidden) {
+      const el = L.elementoOriginal(id);
+      if (el) return el;
+      const rolo = L.elementoDeRolagem() || doc.scrollingElement;
+      if (!rolo) return null;
+      const refs = referencias();
+      let salto = Math.max(300, rolo.clientHeight * 0.8);
+      if (alvo && refs.length) {
+        const primeiro = refs[0];
+        const ultimo = refs[refs.length - 1];
+        const porComentario = ultimo.seq > primeiro.seq ? (ultimo.topo - primeiro.topo) / (ultimo.seq - primeiro.seq) : 120;
+        const ref = alvo.seq < primeiro.seq ? primeiro : ultimo;
+        const distancia = (alvo.seq - ref.seq) * Math.max(40, porComentario);
+        salto = Math.sign(distancia) * Math.min(Math.abs(distancia), rolo.clientHeight * 6) || salto;
+      }
+      const antes = rolo.scrollTop;
+      rolo.scrollTop = antes + salto;
+      if (Math.abs(rolo.scrollTop - antes) < 2) {
+        if (salto < 0) return null; // já está no topo e não apareceu
+        // No fim do que o TikTok carregou: o comentário ainda não voltou (ex.: depois
+        // de recarregar a página). Espera que o TikTok traga mais.
+        aProcurar = 'A pedir mais comentários ao TikTok até chegar a este…';
+        avisar(aProcurar);
+        const altura = rolo.scrollHeight;
+        await esperarAte(() => rolo.scrollHeight > altura + 4 || minha !== procura, 4000);
+        if (rolo.scrollHeight <= altura + 4) {
+          if (++parado >= 4) return null;
+          rolo.scrollTop -= 400; // sai e volta ao fim, para o TikTok pedir outra vez
+          await esperar(300);
+          rolo.scrollTop = rolo.scrollHeight;
+        } else parado = 0;
+      }
+      await esperar(140); // deixa o TikTok desenhar os comentários desta zona
+      recolher();
+    }
+    return null;
+  }
+
+  async function verOriginal(id) {
+    const minha = ++procura;
+    let el = L.elementoOriginal(id);
     if (!el) {
-      ui.estado.textContent = 'Este comentário já não está carregado na lista do TikTok (o TikTok só guarda os que estão perto do ecrã). Rola a lista até ele.';
-      ui.estado.classList.add('aviso');
-      return;
+      if (estado.aCarregar) {
+        avisar('Este comentário não está à vista no TikTok. Carrega em Parar e depois outra vez em "Ver no TikTok" para o ir buscar.', true);
+        return;
+      }
+      aProcurar = 'A procurar o comentário na lista do TikTok…';
+      avisar(aProcurar);
+      try { el = await procurarNoTikTok(id, minha); } finally { if (minha === procura) aProcurar = ''; }
+      if (minha !== procura) return;
+      if (!el) {
+        avisar('Não consegui encontrar este comentário na lista do TikTok (o TikTok pode tê-lo apagado ou ainda não o voltou a carregar). Tenta outra vez daqui a pouco.', true);
+        return;
+      }
+      avisar('');
     }
     fecharPainel(false);
     el.scrollIntoView({ block: 'center', behavior: reduzido.matches ? 'auto' : 'smooth' });
@@ -858,6 +940,7 @@
         : `A carregar… ${total.toLocaleString('pt-PT')}. ${m.texto}`;
       if (estado.tentativa > 0) texto = `À espera do TikTok (tentativa ${estado.tentativa + 1} de ${ESPERAS_NO_FIM.length})… ${texto}`;
     }
+    if (aProcurar) texto = aProcurar;
     if (texto !== ultimaMensagem || forcar) {
       ultimaMensagem = texto;
       ui.estado.textContent = texto;

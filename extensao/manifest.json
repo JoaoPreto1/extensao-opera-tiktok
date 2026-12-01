@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Comentários Organizados para TikTok",
   "short_name": "Comentários TikTok",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Ordena os comentários do TikTok por data ou gostos e esconde repetidos, só emojis ou palavras escolhidas.",
   "permissions": ["storage"],
   "content_scripts": [
