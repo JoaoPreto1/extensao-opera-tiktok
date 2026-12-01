@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comentários Organizados</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header class="topo">
+      <img src="../icones/icone-32.png" width="32" height="32" alt="">
+      <h1>Comentários <span class="marca">organizados</span></h1>
+    </header>
+
+    <p id="estado" class="estado" role="status" aria-live="polite">A verificar a página…</p>
+
+    <div class="linha">
+      <button id="abrir" class="botao principal" type="button" disabled>Abrir painel na página</button>
+      <button id="carregar" class="botao" type="button" disabled>Carregar mais</button>
+    </div>
+
+    <form id="formulario" novalidate>
+      <label class="campo">Carregar mais até
+        <select name="limite">
+          <option value="200">200 comentários</option>
+          <option value="500">500 comentários</option>
+          <option value="1000">1000 comentários</option>
+          <option value="2000">2000 comentários</option>
+          <option value="5000">5000 comentários</option>
+          <option value="0">todos (até o TikTok não ter mais)</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Ordenar por</legend>
+        <div class="segmentos">
+          <label><input type="radio" name="ordem" value="original"><span>Original</span></label>
+          <label><input type="radio" name="ordem" value="recentes"><span>Mais recentes</span></label>
+          <label><input type="radio" name="ordem" value="gostos"><span>Mais gostos</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Filtros</legend>
+        <label class="campo">Esconder se tiver (separar por vírgulas)
+          <input type="text" name="excluir" placeholder="ex.: spoiler, link" autocomplete="off">
+        </label>
+        <label class="campo">Mostrar só se tiver
+          <input type="text" name="incluir" placeholder="ex.: receita" autocomplete="off">
+        </label>
+        <label class="campo">Mínimo de gostos
+          <input type="number" name="minGostos" min="0" step="1" inputmode="numeric">
+        </label>
+        <label class="opcao"><input type="checkbox" name="semRepetidos"> Esconder comentários repetidos</label>
+        <label class="opcao"><input type="checkbox" name="semEmojis"> Esconder comentários só com emojis</label>
+        <button id="limpar" class="botao" type="button">Limpar filtros</button>
+      </fieldset>
+    </form>
+
+    <p class="nota">Funciona com os comentários carregados na página. Não envia dados para lado nenhum. Atalho para abrir o painel na página: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>.</p>
+  </main>
+
+  <script src="../src/analise.js"></script>
+  <script src="../src/preferencias.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
