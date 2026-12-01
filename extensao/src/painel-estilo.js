@@ -141,6 +141,8 @@ details[open] summary::after { transform: rotate(-135deg); }
 .comentario { padding: 10px 8px; }
 .comentario .cabeca { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
 .comentario .autor { font-weight: 700; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.autor { text-decoration: none; }
+a.autor:hover, a.autor:focus-visible { text-decoration: underline; color: var(--ciano); }
 .comentario .quando { color: var(--texto-2); white-space: nowrap; }
 .comentario .texto { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .comentario .pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--texto-2); }

@@ -60,9 +60,16 @@
     return 'ct-' + (h >>> 0).toString(36);
   }
 
+  /** O @nome da conta de quem escreveu, tirado da ligação do avatar ou do nome. */
+  function procurarConta(bloco) {
+    const ligacao = bloco.querySelector(S.conta);
+    const m = ligacao && /\/@([\w.-]+)/.exec(ligacao.getAttribute('href') || '');
+    return m ? m[1] : '';
+  }
+
   /**
    * Lê um comentário a partir do elemento do texto ([data-e2e="comment-level-1"]).
-   * Devolve { id, utilizador, texto, gostosTexto, dataTexto, elGostos }.
+   * Devolve { id, utilizador, conta, texto, gostosTexto, dataTexto, elGostos }.
    * elGostos fica guardado para depois só se voltar a ler a contagem de gostos.
    */
   function lerElemento(elTexto) {
@@ -73,6 +80,7 @@
     return {
       id: /^\d{6,}$/.test(bloco.id) ? bloco.id : idDeRecurso(utilizador, texto),
       utilizador,
+      conta: procurarConta(bloco),
       texto,
       gostosTexto: elGostos ? textoDe(elGostos) : '',
       dataTexto: procurarData(bloco, elTexto),

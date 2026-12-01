@@ -89,6 +89,7 @@
     const avatar = el('a', 'avatar', `comment-avatar-${nivel}`);
     const conteudo = el('div', 'css-x1-7937d88b--DivContentContainer e1ur1ktu1');
     const autor = el('a', 'css-x2-7937d88b--StyledUserLinkContent');
+    autor.href = avatar.href = `/@${c.nome}`;
     autor.append(el('span', 'css-x3', `comment-username-${nivel}`, c.nome));
     const texto = el('span', 'css-x4-7937d88b--PCommentText', `comment-level-${nivel}`);
     texto.append(el('p', null, null, c.texto));

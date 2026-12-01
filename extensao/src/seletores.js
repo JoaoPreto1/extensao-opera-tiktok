@@ -17,6 +17,8 @@
     texto: '[data-e2e="comment-level-1"]',
     // Nome de quem escreveu, data e contagem de gostos.
     utilizador: '[data-e2e="comment-username-1"]',
+    // Ligação para a conta de quem escreveu (href="/@nome"): o avatar e o nome.
+    conta: 'a[href*="/@"]',
     data: '[data-e2e="comment-time-1"]',
     gostos: '[data-e2e="comment-like-count"]',
 
