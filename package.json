@@ -1,0 +1,16 @@
+{
+  "name": "extensao-opera-tiktok",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Extensão para o Opera/Chrome que ordena e filtra os comentários do TikTok.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"testes/*.test.mjs\"",
+    "icones": "node ferramentas/gerar-icones.mjs",
+    "pagina-teste": "node testes/servidor.mjs",
+    "medir": "node testes/medir.mjs"
+  }
+}
